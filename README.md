@@ -32,7 +32,7 @@ route is set, locked and clear. This repo is the public face of that system for 
   agreement forbids, with three profiles; each repo reaches it by junction at `.claude/hooks/git-guardrail`.
 - `docs/` holds the public contract for each workflow: inputs, secrets and what it reports.
 - `CLAUDE.md` is the working agreement for sessions in this repository: attended only, with the checkout kept on
-  `main`. There is no coding agent here.
+  `main`. The repository is on no hub; work arrives as a prompt the owner pastes into the session.
 
 `main` is protected and takes pull requests only. Callers pin to a tag, and the tag moves only when a
 human moves it. Opened 2026-09-27.
