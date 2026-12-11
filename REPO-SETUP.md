@@ -21,35 +21,35 @@ once per computer; this document is once per repo.
 
 - Windows. Junctions are a Windows feature and need no administrator rights.
 - Windows PowerShell 5.1 or later.
-- The skill's home repo cloned on this machine, by default under `C:\Source`. For the example:
-  `C:\Source\Roadbed`, containing `skills\code-roadbed-csharp\SKILL.md`.
-- Your own repo cloned, for example `C:\Source\MyApp`.
+- The skill's home repo cloned on this machine, by default under `C:\Workspace\code`. For the example:
+  `C:\Workspace\code\roadbed`, containing `skills\code-roadbed-csharp\SKILL.md`.
+- Your own repo cloned, for example `C:\Workspace\code\MyApp`.
 
 ## Steps
 
 ### 1. Clone or pull the home repo
 
 ```powershell
-git -C C:\Source\Roadbed pull --ff-only
+git -C C:\Workspace\code\roadbed pull --ff-only
 ```
 
-If you do not have it yet, clone it under `C:\Source` so the default paths in the script apply.
+If you do not have it yet, clone it under `C:\Workspace\code` so the default paths in the script apply.
 
 ### 2. Create the junction
 
 From this repo's `tools` folder:
 
 ```powershell
-.\New-SkillJunction.ps1 -AgentHome C:\Source\MyApp -SkillName code-roadbed-csharp -Source Roadbed
+.\New-SkillJunction.ps1 -AgentHome C:\Workspace\code\MyApp -SkillName code-roadbed-csharp -Source Roadbed
 ```
 
-If your clones live somewhere other than `C:\Source`, add `-SourceRoot D:\Repos` or wherever they are.
+If your clones live somewhere other than `C:\Workspace\code`, add `-SourceRoot D:\Repos` or wherever they are.
 
 The script does two things and reports each:
 
 ```
-Created junction: C:\Source\MyApp\.claude\skills\code-roadbed-csharp -> C:\Source\Roadbed\skills\code-roadbed-csharp
-Added to C:\Source\MyApp\.gitignore: .claude/skills/code-roadbed-csharp/
+Created junction: C:\Workspace\code\MyApp\.claude\skills\code-roadbed-csharp -> C:\Workspace\code\roadbed\skills\code-roadbed-csharp
+Added to C:\Workspace\code\MyApp\.gitignore: .claude/skills/code-roadbed-csharp/
 ```
 
 It will not overwrite a real folder. If your repo already holds a copy of the skill, the script stops and
@@ -70,8 +70,8 @@ The junction itself is never committed. It is a pointer that only exists on this
 line is what keeps git from treating the junction's contents as files in your repo.
 
 ```powershell
-git -C C:\Source\MyApp add .gitignore
-git -C C:\Source\MyApp commit -m "gitignore: junction point to the shared code-roadbed-csharp skill"
+git -C C:\Workspace\code\MyApp add .gitignore
+git -C C:\Workspace\code\MyApp commit -m "gitignore: junction point to the shared code-roadbed-csharp skill"
 ```
 
 ### 4. Verify
@@ -79,18 +79,18 @@ git -C C:\Source\MyApp commit -m "gitignore: junction point to the shared code-r
 That it is a junction and points at the home:
 
 ```powershell
-Get-Item C:\Source\MyApp\.claude\skills\code-roadbed-csharp -Force | Select-Object LinkType, Target
+Get-Item C:\Workspace\code\MyApp\.claude\skills\code-roadbed-csharp -Force | Select-Object LinkType, Target
 ```
 
 That git ignores it:
 
 ```powershell
-git -C C:\Source\MyApp status --porcelain
+git -C C:\Workspace\code\MyApp status --porcelain
 ```
 
 Nothing should be listed under `.claude/skills/`.
 
-That the agent sees it: open a Claude Code session in `C:\Source\MyApp` and ask what skills are
+That the agent sees it: open a Claude Code session in `C:\Workspace\code\MyApp` and ask what skills are
 available. `code-roadbed-csharp` should be in the list. This was tested on 2026-09-27: a repo with no
 copy of the skill listed it the moment the junction existed.
 
@@ -100,7 +100,7 @@ Pulling your own repo does not pull the home repo. Add the home repo's pull to w
 start already does, or the junction serves stale bytes while looking fresh:
 
 ```powershell
-git -C C:\Source\Roadbed pull --ff-only
+git -C C:\Workspace\code\roadbed pull --ff-only
 ```
 
 ## The home repo needs a junction too
@@ -110,7 +110,7 @@ is not found by that repo's own agent. Tested 2026-09-27: Roadbed's agent did no
 this junction existed:
 
 ```powershell
-.\New-SkillJunction.ps1 -AgentHome C:\Source\Roadbed -SkillName code-roadbed-csharp -Source Roadbed
+.\New-SkillJunction.ps1 -AgentHome C:\Workspace\code\roadbed -SkillName code-roadbed-csharp -Source Roadbed
 ```
 
 The root `skills\` folder is the storage location. `.claude\skills\` is the discovery location. Both are
@@ -123,7 +123,7 @@ hook that denies the git commands a repo's working agreement forbids, with three
 (`tools\git-guardrail\README.md`). A repo reaches it by a junction at `.claude\hooks\git-guardrail`:
 
 ```powershell
-.\New-SkillJunction.ps1 -AgentHome C:\Source\MyApp -SkillName git-guardrail -Source Signalbox -Kind Hook
+.\New-SkillJunction.ps1 -AgentHome C:\Workspace\code\MyApp -SkillName git-guardrail -Source Signalbox -Kind Hook
 ```
 
 The script reports the junction and the gitignore line as for a skill, and the same tracked-copy guard
@@ -193,7 +193,7 @@ account rename.
 Use a non-recursive delete. It removes the junction and cannot touch the folder it points at:
 
 ```powershell
-[System.IO.Directory]::Delete('C:\Source\MyApp\.claude\skills\code-roadbed-csharp', $false)
+[System.IO.Directory]::Delete('C:\Workspace\code\MyApp\.claude\skills\code-roadbed-csharp', $false)
 ```
 
 A recursive delete through a junction can empty the skill's home. Do not use `Remove-Item -Recurse` on a

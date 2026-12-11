@@ -21,7 +21,7 @@ Per-repo setup (reaching shared skills by junction point) is in [REPO-SETUP.md](
 ### 1. Clone this repo
 
 ```powershell
-git clone https://github.com/mattonweb/Signalbox.git C:\Source\Signalbox
+git clone https://github.com/mattonweb/Signalbox.git C:\Workspace\code\signalbox
 ```
 
 ### 2. Run the installer
@@ -103,7 +103,7 @@ alone on every future run:
 title = "my private overlay"
 
 [extend]
-path = "C:/Source/Signalbox/tools/secret-scan/betterleaks.toml"
+path = "C:/Workspace/code/signalbox/tools/secret-scan/betterleaks.toml"
 
 # Rules for your own secret formats. Shape only; never a real value.
 [[rules]]

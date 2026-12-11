@@ -33,24 +33,25 @@
     The name of the skill's or hook's home repo under -SourceRoot, e.g. Roadbed or Signalbox.
 
 .PARAMETER SourceRoot
-    Where repo clones live. Defaults to C:\Source.
+    Where repo clones live. Defaults to the folder this repository's own clone sits in, so a machine that keeps
+    its clones together needs no argument.
 
 .PARAMETER Kind
     Skill (default): skills\<name> in the home, .claude\skills\<name> in the agent home.
     Hook: tools\<name> in the home, .claude\hooks\<name> in the agent home.
 
 .EXAMPLE
-    .\New-SkillJunction.ps1 -AgentHome C:\Source\MyApp -SkillName code-roadbed-csharp -Source Roadbed
+    .\New-SkillJunction.ps1 -AgentHome C:\Workspace\code\myapp -SkillName code-roadbed-csharp -Source Roadbed
 
 .EXAMPLE
-    .\New-SkillJunction.ps1 -AgentHome C:\Source\MyApp -SkillName git-guardrail -Source Signalbox -Kind Hook
+    .\New-SkillJunction.ps1 -AgentHome C:\Workspace\code\myapp -SkillName git-guardrail -Source Signalbox -Kind Hook
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)] [string] $AgentHome,
     [Parameter(Mandatory = $true)] [string] $SkillName,
     [Parameter(Mandatory = $true)] [ValidatePattern('^[A-Za-z0-9._-]+$')] [string] $Source,
-    [string] $SourceRoot = 'C:\Source',
+    [string] $SourceRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
     [ValidateSet('Skill', 'Hook')] [string] $Kind = 'Skill'
 )
 
