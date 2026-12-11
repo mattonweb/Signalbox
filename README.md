@@ -31,8 +31,8 @@ route is set, locked and clear. This repo is the public face of that system for 
 - `tools/git-guardrail/` is a Claude Code PreToolUse hook that denies the git commands a repo's working
   agreement forbids, with three profiles; each repo reaches it by junction at `.claude/hooks/git-guardrail`.
 - `docs/` holds the public contract for each workflow: inputs, secrets and what it reports.
-- `CLAUDE.md` is the working agreement for coding-agent sessions here, including the human-gated commit rule.
-- `mcp.json.template` is the shape of the gitignored `.mcp.json`; the bearer key is placed by hand.
+- `CLAUDE.md` is the working agreement for sessions in this repository: attended only, with the checkout kept on
+  `main`. There is no coding agent here.
 
 `main` is protected and takes pull requests only. Callers pin to a tag, and the tag moves only when a
 human moves it. Opened 2026-09-27.

@@ -2,12 +2,6 @@
   "permissions": {
     "defaultMode": "default",
     "allow": [
-      "mcp__hub-cto-hub__hub_claim_messages",
-      "mcp__hub-cto-hub__hub_respond",
-      "mcp__hub-cto-hub__hub_send",
-      "mcp__hub-cto-hub__hub_sent",
-      "mcp__hub-cto-hub__hub_roster",
-      "mcp__hub-cto-hub__hub_get_attachment",
       "Bash(awk:*)",
       "Bash(cat:*)",
       "Bash(cut:*)",
