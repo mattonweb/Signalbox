@@ -54,9 +54,10 @@ git config --global core.hooksPath "$HOOKS"
 echo "core.hooksPath = $(git config --global --get core.hooksPath)"
 
 # 4. Report repos whose LOCAL hooksPath would override the machine-wide one.
-#    Edit the roots below to match where your repos live.
-echo "Repos with a local core.hooksPath (these are NOT covered until it is removed):"
-for d in /c/Source/*/ ; do
+#    It looks in the folder this repository's own clone sits in; edit REPOS_ROOT if yours live elsewhere.
+REPOS_ROOT="$(cd "$HERE/../../.." && pwd)"
+echo "Repos under $REPOS_ROOT with a local core.hooksPath (these are NOT covered until it is removed):"
+for d in "$REPOS_ROOT"/*/ ; do
   [ -d "$d/.git" ] || continue
   lp="$(git -C "$d" config --local --get core.hooksPath || true)"
   [ -n "$lp" ] && echo "  $d -> $lp"
