@@ -13,6 +13,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 public sealed class RegistrationStoreTests
 {
     private static readonly RepositoryName City = new RepositoryName("mattonweb", "City");
+    private static readonly RepositoryName Town = new RepositoryName("mattonweb", "Town");
 
     /// <summary>Create writes a database file; a second create is refused.</summary>
     [TestMethod]
@@ -93,6 +94,66 @@ public sealed class RegistrationStoreTests
             InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(() => registrations.Find(City));
 
             Assert.IsTrue(exception.Message.Contains("init", StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>A renamed registration answers under the new name only, field for field, and stays one entry.</summary>
+    [TestMethod]
+    public void Rename_RegisteredRepository_AnswersUnderNewNameOnly()
+    {
+        using (TemporaryStore store = new TemporaryStore())
+        {
+            RegistrationStore registrations = new RegistrationStore(store.Location, new PasswordKeySource());
+            registrations.Create();
+            PrivateKeyPem key = TestKeys.NewPrivateKey();
+            registrations.Save(Registration(City, 11, 22, key));
+
+            registrations.Rename(City, Town);
+
+            AppRegistration? found = registrations.Find(Town);
+            Assert.IsNull(registrations.Find(City));
+            Assert.HasCount(1, registrations.List());
+            Assert.IsNotNull(found);
+            Assert.AreEqual(11, found.AppId.Value);
+            Assert.AreEqual(22, found.InstallationId.Value);
+            Assert.AreEqual(key.Value, found.PrivateKey.Value);
+        }
+    }
+
+    /// <summary>Renaming a repository that has no registration is refused and adds nothing.</summary>
+    [TestMethod]
+    public void Rename_UnregisteredRepository_ThrowsAndAddsNothing()
+    {
+        using (TemporaryStore store = new TemporaryStore())
+        {
+            RegistrationStore registrations = new RegistrationStore(store.Location, new PasswordKeySource());
+            registrations.Create();
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => registrations.Rename(City, Town));
+
+            Assert.IsEmpty(registrations.List());
+        }
+    }
+
+    /// <summary>Renaming onto a name that already has a registration is refused and both entries stay as they were.</summary>
+    [TestMethod]
+    public void Rename_OntoRegisteredRepository_ThrowsAndChangesNeither()
+    {
+        using (TemporaryStore store = new TemporaryStore())
+        {
+            RegistrationStore registrations = new RegistrationStore(store.Location, new PasswordKeySource());
+            registrations.Create();
+            registrations.Save(Registration(City, 11, 22, TestKeys.NewPrivateKey()));
+            registrations.Save(Registration(Town, 33, 44, TestKeys.NewPrivateKey()));
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => registrations.Rename(City, Town));
+
+            AppRegistration? city = registrations.Find(City);
+            AppRegistration? town = registrations.Find(Town);
+            Assert.IsNotNull(city);
+            Assert.IsNotNull(town);
+            Assert.AreEqual(11, city.AppId.Value);
+            Assert.AreEqual(33, town.AppId.Value);
         }
     }
 

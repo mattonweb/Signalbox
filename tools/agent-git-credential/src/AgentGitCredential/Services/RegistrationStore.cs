@@ -100,6 +100,39 @@ public sealed class RegistrationStore
     }
 
     /// <summary>
+    /// Moves a registration to another repository name, keeping its app, its installation and its private key.
+    /// A repository renamed on GitHub needs this, because the helper finds a registration by the name in the
+    /// remote address. Refuses when the source has no registration or the target already has one.
+    /// </summary>
+    /// <param name="from">The name the registration is stored under.</param>
+    /// <param name="to">The name it answers to from now on.</param>
+    public void Rename(RepositoryName from, RepositoryName to)
+    {
+        PwDatabase database = this.Open();
+        try
+        {
+            PwEntry? entry = FindEntry(database, from);
+            if (entry is null)
+            {
+                throw new InvalidOperationException("No GitHub App is registered for " + from.ToString() + "; nothing was changed.");
+            }
+
+            if (FindEntry(database, to) is not null)
+            {
+                throw new InvalidOperationException("A registration already exists for " + to.ToString() + "; nothing was changed.");
+            }
+
+            entry.Strings.Set(PwDefs.TitleField, new ProtectedString(false, TitleFor(to)));
+            entry.Touch(true);
+            database.Save(null);
+        }
+        finally
+        {
+            database.Close();
+        }
+    }
+
+    /// <summary>
     /// Lists the repositories that have a registration.
     /// </summary>
     /// <returns>The repository names, in database order.</returns>
