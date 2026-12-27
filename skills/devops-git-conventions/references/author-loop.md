@@ -9,7 +9,7 @@ repository and the disagreement is reported in the next hand-back.
 
 ## 0. Where a Build Order comes from
 
-A Build Order is a file on `main` of the private repository `agent-technology-build-plans`, at
+A Build Order is a file on `main` of the private repository `documents-coding-agent-build-orders`, at
 `orders/<Repo>/BO-<nnn>-<slug>/build-order.md`, with its attachments beside it. It reached `main` through a pull
 request that the owner merged, and that merge is the approval. The hub message that dispatches you is the notice:
 it names the path and the `main` commit, and you read the order from the repository, never from the message. An
@@ -18,8 +18,8 @@ Your session's app can read that repository and nothing else outside your own; r
 clone, so nothing you do there can write:
 
 ```
-gh api repos/<owner>/agent-technology-build-plans/contents/<path> -H "Accept: application/vnd.github.raw"
-gh api repos/<owner>/agent-technology-build-plans/contents/orders/<Repo> --jq '.[].name'
+gh api repos/<owner>/documents-coding-agent-build-orders/contents/<path> -H "Accept: application/vnd.github.raw"
+gh api repos/<owner>/documents-coding-agent-build-orders/contents/orders/<Repo> --jq '.[].name'
 ```
 
 Build from the commit the notice names. The pull request you open records that path and that commit (step 5), so an
@@ -46,7 +46,7 @@ its app exists.
    `gh pr create --draft --title "<the commit subject form>" --body-file <a file in your scratchpad>`. The
    description has four parts, why, what, verification, follow-ups, in the shape of
    `assets/pull-request-template.md` in this skill, and its first line under *why* names the order's path in
-   `agent-technology-build-plans` and the `main` commit you built from. `gh` acts as the app in your session. Do
+   `documents-coding-agent-build-orders` and the `main` commit you built from. `gh` acts as the app in your session. Do
    not enable auto-merge; until the pipeline owns the merge lane a human merges.
 6. **Wait for the checks once, without polling**: `gh pr checks <number> --watch` blocks until every check on the
    pull request has finished and exits non-zero if any is red. That one command is the sanctioned wait; do not
@@ -69,7 +69,7 @@ its app exists.
 
 Push to `main`; merge, rebase or reset; force-push, amend or rewrite a pushed commit; delete a branch that is not
 merged; merge, close or approve a pull request; enable auto-merge; run `gh auth login`; reach any repository but
-your own through git or `gh`, except reading `agent-technology-build-plans` through the contents API as section 0
+your own through git or `gh`, except reading `documents-coding-agent-build-orders` through the contents API as section 0
 says; change `.claude/settings.json`, your `CLAUDE.md` or any skill. The git-guardrail
 hook refuses most of these before git runs, and a refusal that names a rule is a stop: hand back, do not retry.
 
