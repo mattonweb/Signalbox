@@ -110,11 +110,11 @@ public sealed class CommandDispatcherTests
     {
         using (TemporaryStore store = new TemporaryStore())
         {
-            RegistrationStore registrations = Registered(store, new RepositoryName("mattonweb", "agent-technology-build-plans#cdo"));
+            RegistrationStore registrations = Registered(store, new RepositoryName("mattonweb", "documents-coding-agent-build-orders#cdo"));
             Mock<IInstallationTokenClient> client = new Mock<IInstallationTokenClient>();
             client.Setup(c => c.MintAsync(It.IsAny<AppRegistration>(), It.IsAny<CancellationToken>())).ReturnsAsync(new InstallationToken("ghs_cdo", Now.AddHours(1)));
-            RepositoryAliases aliases = RepositoryAliases.Parse("mattonweb/agent-technology-build-plans=mattonweb/agent-technology-build-plans#cdo");
-            using (StringReader input = new StringReader("protocol=https\nhost=github.com\npath=mattonweb/agent-technology-build-plans.git\n\n"))
+            RepositoryAliases aliases = RepositoryAliases.Parse("mattonweb/documents-coding-agent-build-orders=mattonweb/documents-coding-agent-build-orders#cdo");
+            using (StringReader input = new StringReader("protocol=https\nhost=github.com\npath=mattonweb/documents-coding-agent-build-orders.git\n\n"))
             using (StringWriter output = new StringWriter())
             {
                 CommandDispatcher dispatcher = Dispatcher(store, registrations, aliases, client.Object, input, output);
@@ -134,10 +134,10 @@ public sealed class CommandDispatcherTests
     {
         using (TemporaryStore store = new TemporaryStore())
         {
-            RegistrationStore registrations = Registered(store, new RepositoryName("mattonweb", "agent-technology-build-plans"));
+            RegistrationStore registrations = Registered(store, new RepositoryName("mattonweb", "documents-coding-agent-build-orders"));
             Mock<IInstallationTokenClient> client = new Mock<IInstallationTokenClient>(MockBehavior.Strict);
-            RepositoryAliases aliases = RepositoryAliases.Parse("mattonweb/agent-technology-build-plans=mattonweb/agent-technology-build-plans#cdo");
-            using (StringReader input = new StringReader("protocol=https\nhost=github.com\npath=mattonweb/agent-technology-build-plans.git\n\n"))
+            RepositoryAliases aliases = RepositoryAliases.Parse("mattonweb/documents-coding-agent-build-orders=mattonweb/documents-coding-agent-build-orders#cdo");
+            using (StringReader input = new StringReader("protocol=https\nhost=github.com\npath=mattonweb/documents-coding-agent-build-orders.git\n\n"))
             using (StringWriter output = new StringWriter())
             {
                 CommandDispatcher dispatcher = Dispatcher(store, registrations, aliases, client.Object, input, output);
@@ -157,19 +157,43 @@ public sealed class CommandDispatcherTests
     {
         using (TemporaryStore store = new TemporaryStore())
         {
-            RegistrationStore registrations = Registered(store, new RepositoryName("mattonweb", "agent-technology-build-plans#cdo"));
+            RegistrationStore registrations = Registered(store, new RepositoryName("mattonweb", "documents-coding-agent-build-orders#cdo"));
             Mock<IInstallationTokenClient> client = new Mock<IInstallationTokenClient>();
             client.Setup(c => c.MintAsync(It.IsAny<AppRegistration>(), It.IsAny<CancellationToken>())).ReturnsAsync(new InstallationToken("ghs_cdo", Now.AddHours(1)));
-            RepositoryAliases aliases = RepositoryAliases.Parse("mattonweb/agent-technology-build-plans=mattonweb/agent-technology-build-plans#cdo");
+            RepositoryAliases aliases = RepositoryAliases.Parse("mattonweb/documents-coding-agent-build-orders=mattonweb/documents-coding-agent-build-orders#cdo");
             using (StringReader input = new StringReader(string.Empty))
             using (StringWriter output = new StringWriter())
             {
                 CommandDispatcher dispatcher = Dispatcher(store, registrations, aliases, client.Object, input, output);
 
-                int exitCode = await dispatcher.RunAsync(["token", "--repository", "mattonweb/agent-technology-build-plans"]).ConfigureAwait(false);
+                int exitCode = await dispatcher.RunAsync(["token", "--repository", "mattonweb/documents-coding-agent-build-orders"]).ConfigureAwait(false);
 
                 Assert.AreEqual(0, exitCode);
                 Assert.AreEqual("ghs_cdo" + Environment.NewLine, output.ToString());
+            }
+        }
+    }
+
+    /// <summary>The rename command moves the registration to the new name and says what it did.</summary>
+    /// <returns>A task.</returns>
+    [TestMethod]
+    public async Task RunAsync_Rename_MovesRegistrationAndSaysSo()
+    {
+        using (TemporaryStore store = new TemporaryStore())
+        {
+            RegistrationStore registrations = Registered(store, new RepositoryName("mattonweb", "City"));
+            Mock<IInstallationTokenClient> client = new Mock<IInstallationTokenClient>(MockBehavior.Strict);
+            using (StringReader input = new StringReader(string.Empty))
+            using (StringWriter output = new StringWriter())
+            {
+                CommandDispatcher dispatcher = Dispatcher(store, registrations, client.Object, input, output);
+
+                int exitCode = await dispatcher.RunAsync(["rename", "--from", "mattonweb/City", "--to", "mattonweb/Town"]).ConfigureAwait(false);
+
+                Assert.AreEqual(0, exitCode);
+                Assert.AreEqual("Renamed the registration mattonweb/City to mattonweb/Town." + Environment.NewLine, output.ToString());
+                Assert.IsNull(registrations.Find(new RepositoryName("mattonweb", "City")));
+                Assert.IsNotNull(registrations.Find(new RepositoryName("mattonweb", "Town")));
             }
         }
     }

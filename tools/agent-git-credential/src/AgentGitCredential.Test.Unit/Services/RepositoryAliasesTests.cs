@@ -9,8 +9,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 [TestClass]
 public sealed class RepositoryAliasesTests
 {
-    private static readonly RepositoryName Plans = new RepositoryName("mattonweb", "agent-technology-build-plans");
-    private static readonly RepositoryName PlansAsCdo = new RepositoryName("mattonweb", "agent-technology-build-plans#cdo");
+    private static readonly RepositoryName Plans = new RepositoryName("mattonweb", "documents-coding-agent-build-orders");
+    private static readonly RepositoryName PlansAsCdo = new RepositoryName("mattonweb", "documents-coding-agent-build-orders#cdo");
 
     /// <summary>An unset variable is the empty map, under which a repository resolves to itself.</summary>
     [TestMethod]
@@ -34,7 +34,7 @@ public sealed class RepositoryAliasesTests
     [TestMethod]
     public void Parse_OneAlias_ResolvesToTarget()
     {
-        RepositoryAliases aliases = RepositoryAliases.Parse("mattonweb/agent-technology-build-plans=mattonweb/agent-technology-build-plans#cdo");
+        RepositoryAliases aliases = RepositoryAliases.Parse("mattonweb/documents-coding-agent-build-orders=mattonweb/documents-coding-agent-build-orders#cdo");
 
         Assert.AreEqual(PlansAsCdo, aliases.Resolve(Plans));
     }
@@ -43,7 +43,7 @@ public sealed class RepositoryAliasesTests
     [TestMethod]
     public void Parse_OneAlias_LeavesOtherRepositoriesAlone()
     {
-        RepositoryAliases aliases = RepositoryAliases.Parse("mattonweb/agent-technology-build-plans=mattonweb/agent-technology-build-plans#cdo");
+        RepositoryAliases aliases = RepositoryAliases.Parse("mattonweb/documents-coding-agent-build-orders=mattonweb/documents-coding-agent-build-orders#cdo");
         RepositoryName city = new RepositoryName("mattonweb", "City");
 
         Assert.AreEqual(city, aliases.Resolve(city));

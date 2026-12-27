@@ -87,6 +87,8 @@ public sealed class CommandDispatcher
                 this.Init(),
             "set" =>
                 this.Set(CommandArguments.Parse(arguments)),
+            "rename" =>
+                this.Rename(CommandArguments.Parse(arguments)),
             "list" =>
                 this.List(),
             _ =>
@@ -158,6 +160,15 @@ public sealed class CommandDispatcher
         return 0;
     }
 
+    private int Rename(CommandArguments arguments)
+    {
+        RepositoryName from = RepositoryNameParser.ParseSlug(arguments.Require("from"));
+        RepositoryName to = RepositoryNameParser.ParseSlug(arguments.Require("to"));
+        this._registrations.Rename(from, to);
+        this._output.WriteLine("Renamed the registration " + from.ToString() + " to " + to.ToString() + ".");
+        return 0;
+    }
+
     private int List()
     {
         IReadOnlyList<RepositoryName> names = this._registrations.List();
@@ -176,6 +187,7 @@ public sealed class CommandDispatcher
         this._output.WriteLine("  token --repository owner/name                         print a token, for the gh shim");
         this._output.WriteLine("  init                                                  create the registration database for this Windows user");
         this._output.WriteLine("  set --repository owner/name --app-id N --installation-id N --private-key-file path.pem");
+        this._output.WriteLine("  rename --from owner/name --to owner/name              move a registration when its repository is renamed");
         this._output.WriteLine("  list                                                  the repositories with a registered app");
         this._output.WriteLine("  " + RepositoryAliases.VariableName + "=owner/name=owner/name#key;...   which registration answers for a repository in this session");
         return 2;
